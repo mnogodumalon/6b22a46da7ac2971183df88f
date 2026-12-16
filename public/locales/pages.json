@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "en": {
+      "Alle Rechnungen sind im Griff — nichts Offenes.": "All invoices are under control — nothing outstanding.",
+      "Als Nächstes fällig": "Next due",
+      "Als Nächstes fällig: {0} von {1} am {2}.": "Next due: {0} from {1} on {2}.",
+      "Bald fällig (14 Tage)": "Due soon (14 days)",
+      "Diesen Monat bezahlt": "Paid this month",
+      "Erfasse deine erste Rechnung, dann siehst du hier alles auf einen Blick.": "Create your first invoice, then you'll see everything here at a glance.",
+      "Neue Rechnung": "New invoice",
+      "Nichts in den nächsten 14 Tagen fällig.": "Nothing due in the next 14 days.",
+      "Offen": "Open",
+      "Offene Rechnungen": "Open invoices",
+      "Offener Betrag": "Outstanding amount",
+      "Offener Betrag nach Kategorie": "Outstanding amount by category",
+      "Ohne Kunde": "No customer",
+      "Rechnung öffnen": "Open invoice",
+      "fällig": "due",
+      "heute fällig": "due today",
+      "in {0} Tagen fällig": "due in {0} days",
+      "{0} Rechnungen über {1} überfällig — älteste: {2} seit {3}.": "{0} invoices totaling {1} overdue — oldest: {2} since {3}.",
+      "{0} Tage überfällig": "{0} days overdue",
+      "{0} haben überfällige Rechnungen.": "{0} have overdue invoices.",
+      "{0} hat eine überfällige Rechnung.": "{0} has an overdue invoice.",
+      "{0}: {1} seit {2} überfällig.": "{0}: {1} overdue since {2}.",
+      "✓ Bezahlt buchen": "✓ Mark as paid"
+    }
+  },
+  "v": 1
+}
