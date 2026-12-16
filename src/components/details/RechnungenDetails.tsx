@@ -1,4 +1,4 @@
-import type { Rechnungen, Kunden, Kategorien } from '@/types/app';
+import type { Rechnungen, Kunden } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId } from '@/services/livingAppsService';
 import {
@@ -14,23 +14,16 @@ export interface RechnungenDetailsProps {
   kundenList: Kunden[];
   /** Klick auf die Kunden-Relation → overlay.push auf dessen Detail. */
   onOpenKunden?: (record: Kunden) => void;
-  /** N:1-Ziel „Kategorien": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
-  kategorienList: Kategorien[];
-  /** Klick auf die Kategorien-Relation → overlay.push auf dessen Detail. */
-  onOpenKategorien?: (record: Kategorien) => void;
 }
 
 export function RechnungenDetails({
   record,
   kundenList,
   onOpenKunden,
-  kategorienList,
-  onOpenKategorien,
 }: RechnungenDetailsProps) {
   // attachments are a write to this record — read-only without the platform right
   const perms = usePermissions();
   const kundeTarget = kundenList.find(r => r.record_id === extractRecordId(record.fields.kunde));
-  const kategorieTarget = kategorienList.find(r => r.record_id === extractRecordId(record.fields.kategorie));
   return (
     <>
       <RecordSection title={t('details')} cols={2}>
@@ -43,18 +36,12 @@ export function RechnungenDetails({
       </RecordSection>
 
       {/* N:1 — verknüpfte Records: IMMER klickbar, nie eine Text-Sackgasse. */}
-      <RecordSection title={t('relations')} cols={2}>
+      <RecordSection title={t('relations')} cols={1}>
         <RecordRelation
           label={fieldLabel('rechnungen', 'kunde')}
           name={kundeTarget?.fields.kunde_firstname ?? '—'}
           meta={[kundeTarget?.fields.email, kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
           onClick={kundeTarget && onOpenKunden ? () => onOpenKunden!(kundeTarget!) : undefined}
-        />
-        <RecordRelation
-          label={fieldLabel('rechnungen', 'kategorie')}
-          name={kategorieTarget?.fields.bezeichnung ?? '—'}
-          meta={undefined}
-          onClick={kategorieTarget && onOpenKategorien ? () => onOpenKategorien!(kategorieTarget!) : undefined}
         />
       </RecordSection>
 

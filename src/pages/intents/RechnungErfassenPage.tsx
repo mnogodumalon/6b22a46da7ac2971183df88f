@@ -1,7 +1,7 @@
 /**
- * Rechnung erfassen — 5-Schritt-Wizard.
- * Steps: 1) Kunden wählen → 2) Kategorie wählen → 3) Datum, Fälligkeit & Betrag → 4) Bemerkung → 5) Prüfen & speichern.
- * Reads: kunden, kategorien. Writes: rechnungen (Status „offen“ setzt der Ablauf, die Rechnungsnummer vergibt das System).
+ * Rechnung erfassen — 4-Schritt-Wizard.
+ * Steps: 1) Kunden wählen → 2) Datum, Fälligkeit & Betrag → 3) Bemerkung → 4) Prüfen & speichern.
+ * Reads: kunden. Writes: rechnungen (Status „offen“ setzt der Ablauf, die Rechnungsnummer vergibt das System).
  * Composes: IntentWizardShell, EntitySelectStep, Bound, StepNav, SummaryStep, SuccessStep.
  */
 import { useState } from 'react';
@@ -18,14 +18,13 @@ import { tx } from '@/i18n';
 export default function RechnungErfassenPage() {
   const [step, setStep] = useState(1);
   const flow = useRechnungErfassenFlow({
-    steps: { kunde: 1, kategorie: 2, rechnungsdatum: 3, faelligkeitsdatum: 3, betrag: 3, bemerkung: 4 },
+    steps: { kunde: 1, rechnungsdatum: 2, faelligkeitsdatum: 2, betrag: 2, bemerkung: 3 },
     items: {
       kunde: k => ({
         id: k.id,
         title: `${fieldText(k, 'kunde_firstname')} ${fieldText(k, 'kunde_lastname')}`.trim(),
         subtitle: fieldText(k, 'firma'),
       }),
-      kategorie: c => ({ id: c.id, title: fieldText(c, 'bezeichnung'), subtitle: fieldText(c, 'beschreibung') }),
     },
   });
   const form = flow.forms.rechnungen;
@@ -50,19 +49,6 @@ export default function RechnungErfassenPage() {
           avatar="initials"
         />
       </WizardStep>
-      <WizardStep label={tx('Kategorie')} description={tx('Ordne die Rechnung einer Kategorie zu.')}>
-        <EntitySelectStep
-          {...flow.picks.kategorie.select}
-          {...flow.pick('kategorie')}
-          searchPlaceholder={tx('Kategorie suchen …')}
-          avatar="none"
-        />
-        <StepNav
-          onBack={() => setStep(1)}
-          onNext={() => flow.validateStep(2)}
-          nextStepLabel={tx('Datum und Betrag')}
-        />
-      </WizardStep>
       <WizardStep
         label={tx('Datum & Betrag')}
         description={tx('Wann wurde die Rechnung ausgestellt, bis wann ist sie fällig und wie hoch ist der Betrag?')}
@@ -74,16 +60,16 @@ export default function RechnungErfassenPage() {
           <Bound form={form} name="betrag" hint={tx('In Euro, z. B. 1250,50')} />
         </div>
         <StepNav
-          onBack={() => setStep(2)}
-          onNext={() => flow.validateStep(3)}
+          onBack={() => setStep(1)}
+          onNext={() => flow.validateStep(2)}
           nextStepLabel={tx('Bemerkung')}
         />
       </WizardStep>
       <WizardStep label={tx('Bemerkung')} description={tx('Eine Notiz zur Rechnung, wenn du möchtest.')}>
         <Bound form={form} name="bemerkung" rows={4} />
         <StepNav
-          onBack={() => setStep(3)}
-          onNext={() => flow.validateStep(4)}
+          onBack={() => setStep(2)}
+          onNext={() => flow.validateStep(3)}
           nextStepLabel={tx('Prüfen')}
         />
       </WizardStep>

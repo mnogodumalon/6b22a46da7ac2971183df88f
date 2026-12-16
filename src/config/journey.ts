@@ -14,7 +14,7 @@
  * Facts from the metadata — candidates, NOT decisions:
  *   - kategorien: no date pair, no references
  *   - kunden: no date pair, no references
- *   - rechnungen: applookups kunde→kunden, kategorie→kategorien · lookups status[offen|bezahlt|ueberfaellig|storniert]
+ *   - rechnungen: applookups kunde→kunden · lookups status[offen|bezahlt|ueberfaellig|storniert]
  */
 import type { EntityKey } from '@/lib/journey/rules';
 

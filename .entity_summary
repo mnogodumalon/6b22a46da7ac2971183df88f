@@ -33,7 +33,7 @@ domain: steps, eligible records, fields as `name![type: keys]`, sentences.
   @/types/enriched                       EnrichedRechnungen — the COMPLETE list, no other Enriched* type exists
   @/lib/enrich                           the enrich functions — exact fields and signatures on the `✚` line of each entity below; every listed map is REQUIRED, and no other enriched field exists
   @/services/livingAppsService           LivingAppsService, createRecordUrl, extractRecordId — dashboard overview only; a flow writes through its plan (create) or `updates: id` (update), never through the service (gate 3z)
-  @/hooks/useDashboardData               useDashboardData — DASHBOARD OVERVIEW ONLY: the RAW arrays (one per entity, camelCase), their setters, loading, error, fetchAll. Never in a flow page (gate 3y): a flow reads through the journey layer (useRecordSearch, useOccupancy, x.recordOf) + kategorienMap, kundenMap; it carries NO enriched arrays — build those with the `✚` call below
+  @/hooks/useDashboardData               useDashboardData — DASHBOARD OVERVIEW ONLY: the RAW arrays (one per entity, camelCase), their setters, loading, error, fetchAll. Never in a flow page (gate 3y): a flow reads through the journey layer (useRecordSearch, useOccupancy, x.recordOf) + kundenMap; it carries NO enriched arrays — build those with the `✚` call below
   @/lib/formatters                       lookupKey, formatDate
   @/lib/journey                          useStepForm, useJourneySubmit (plan steps: create, or `updates: id` for a change; `link` for references), useRecordSearch (searchFields, filter, where; toItem OPTIONAL — the card is the display name; `(r, ctx) => ctx.ref('gast')` for a referenced record's name), useOccupancy (blocked · freeIn · isFree — availability through the door), useRecordCount (count — ONE number over many records: capacity, open items; never a second useRecordSearch for a count), fieldText, fieldLookup, fieldNumber, fieldDate, fieldRef, makeReference, SHAPES — validation, plan runner, reference, names; door-agnostic. There are NO `<key>Name` fields on a journey record.
   @/services/journeyPort                 servicePort — the INTERNAL door of the journey port (list · create · update · ref); hand it to useJourneySubmit, useRecordSearch, useOccupancy and to blocks — every write goes through the plan
@@ -57,10 +57,9 @@ createRecordUrl from the service. Note the lowercase `l` in the service path.
 - Kunden (kunden): kunde_firstname!^[string/text] "Vorname", kunde_lastname!^[string/text] "Nachname", firma^[string/text], email^[string/email] "E-Mail", telefon^[string/tel], strasse[string/text], hausnummer[string/text], postleitzahl[string/text], ort[string/text]
   ≡ 3 records at build time
   ⚙ getKunden() · getKundenEntry(id) · createKundenEntry(fields) · updateKundenEntry(id, fields) · deleteKundenEntry(id) · queryKunden({ filter, orderby, limit, offset, fields }) · countKunden(filter?)
-- Rechnungen (rechnungen): rechnungsnummer!^[string/text], kunde!^[applookup/select], kategorie^[applookup/select], rechnungsdatum!^[date/date], faelligkeitsdatum^[date/date], betrag![number] "Betrag in Euro", status![lookup/radio: offen|bezahlt|ueberfaellig|storniert], bemerkung[string/textarea]
+- Rechnungen (rechnungen): rechnungsnummer!^[string/text], kunde![applookup/select], rechnungsdatum![date/date], faelligkeitsdatum[date/date], betrag![number] "Betrag in Euro", status![lookup/radio: offen|bezahlt|ueberfaellig|storniert], bemerkung[string/textarea]
   ≡ 3 records at build time
-  ◈ status → choice (4 options, ChoiceGroup) · kunde → record (kunden, EntitySelectStep) · kategorie → record (kategorien, EntitySelectStep)
+  ◈ status → choice (4 options, ChoiceGroup) · kunde → record (kunden, EntitySelectStep)
   ⚙ getRechnungen() · getRechnungenEntry(id) · createRechnungenEntry(fields) · updateRechnungenEntry(id, fields) · deleteRechnungenEntry(id) · queryRechnungen({ filter, orderby, limit, offset, fields }) · countRechnungen(filter?)
-  ✚ EnrichedRechnungen adds ONLY kundeName, kategorieName — via enrichRechnungen(rechnungen, { kundenMap, kategorienMap }), all maps required
+  ✚ EnrichedRechnungen adds ONLY kundeName — via enrichRechnungen(rechnungen, { kundenMap }), all maps required
   → kunde links to app_id 6b22a45929e1ace7aed1ced2
-  → kategorie links to app_id 6b22a4566e48dc4f86a1b8ef

@@ -101,19 +101,13 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
     return () => window.removeEventListener('assistant:data-changed', handleRefresh);
   }, [omitKey, settle]);
 
-  const kategorienMap = useMemo(() => {
-    const m = new Map<string, Kategorien>();
-    kategorien.forEach(r => m.set(r.record_id, r));
-    return m;
-  }, [kategorien]);
-
   const kundenMap = useMemo(() => {
     const m = new Map<string, Kunden>();
     kunden.forEach(r => m.set(r.record_id, r));
     return m;
   }, [kunden]);
 
-  return { kategorien, setKategorien, kunden, setKunden, rechnungen, setRechnungen, loading, error, fetchAll, forbidden, kategorienMap, kundenMap };
+  return { kategorien, setKategorien, kunden, setKunden, rechnungen, setRechnungen, loading, error, fetchAll, forbidden, kundenMap };
 }
 
 /** The hook's return — the `data` prop of DashboardOverview in the Ready-Wrapper form. */

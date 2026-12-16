@@ -1661,7 +1661,6 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "fields": {
           "rechnungsnummer": "Rechnungsnummer",
           "kunde": "Kunde",
-          "kategorie": "Kategorie",
           "rechnungsdatum": "Rechnungsdatum",
           "faelligkeitsdatum": "Fälligkeitsdatum",
           "betrag": "Betrag in Euro",
@@ -1713,12 +1712,11 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "fields": {
           "rechnungsnummer": "Invoice Number",
           "kunde": "Customer",
-          "kategorie": "Category",
           "rechnungsdatum": "Invoice Date",
           "faelligkeitsdatum": "Due Date",
           "betrag": "Amount in Euros",
           "status": "Status",
-          "bemerkung": "Remark"
+          "bemerkung": "Note"
         },
         "lookups": {
           "status": {

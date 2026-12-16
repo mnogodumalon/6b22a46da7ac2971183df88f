@@ -289,7 +289,7 @@ export function KategorienDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="bezeichnung">{fieldLabel('kategorien', 'bezeichnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="bezeichnung"
-          placeholder="z. B. Büromaterial"
+          placeholder=""
           value={fields.bezeichnung ?? ''}
           onChange={e => setFields(f => ({ ...f, bezeichnung: e.target.value }))}
           required
@@ -304,7 +304,7 @@ export function KategorienDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="beschreibung">{fieldLabel('kategorien', 'beschreibung')}</Label>
         <Textarea
           id="beschreibung"
-          placeholder="Was gehört in diese Kategorie?"
+          placeholder=""
           value={fields.beschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, beschreibung: e.target.value }))}
           rows={3}

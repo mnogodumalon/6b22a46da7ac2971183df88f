@@ -1,5 +1,5 @@
 import type { EnrichedRechnungen } from '@/types/enriched';
-import type { Kategorien, Kunden, Rechnungen } from '@/types/app';
+import type { Kunden, Rechnungen } from '@/types/app';
 import { extractRecordId } from '@/services/livingAppsService';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -14,7 +14,6 @@ function resolveDisplay(url: unknown, map: Map<string, any>, ...fields: string[]
 
 interface RechnungenMaps {
   kundenMap: Map<string, Kunden>;
-  kategorienMap: Map<string, Kategorien>;
 }
 
 export function enrichRechnungen(
@@ -24,6 +23,5 @@ export function enrichRechnungen(
   return rechnungen.map(r => ({
     ...r,
     kundeName: resolveDisplay(r.fields.kunde, maps.kundenMap, 'kunde_firstname'),
-    kategorieName: resolveDisplay(r.fields.kategorie, maps.kategorienMap, 'bezeichnung'),
   }));
 }

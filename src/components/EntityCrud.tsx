@@ -41,9 +41,9 @@
  *
  * Overlay content per entity (the host renders these — you never compose
  * Details blocks yourself):
- *   kategorien: bezeichnung, beschreibung  ·  ← rechnungen (list + contextual +)
+ *   kategorien: bezeichnung, beschreibung
  *   kunden: kunde_firstname, kunde_lastname, firma, email, telefon, strasse, hausnummer, postleitzahl, …  ·  ← rechnungen (list + contextual +)
- *   rechnungen: rechnungsnummer, kunde, kategorie, rechnungsdatum, faelligkeitsdatum, betrag, status, bemerkung  ·  → kunden · → kategorien
+ *   rechnungen: rechnungsnummer, kunde, rechnungsdatum, faelligkeitsdatum, betrag, status, bemerkung  ·  → kunden
  */
 import { useState, useMemo, type ReactNode } from 'react';
 import type { Kategorien, Kunden, Rechnungen } from '@/types/app';
@@ -122,7 +122,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
   const [kategorienDialog, setKategorienDialog] = useState<{ defaults?: KategorienDialogDefaults; editing?: Kategorien } | null>(null);
   const [kundenDialog, setKundenDialog] = useState<{ defaults?: KundenDialogDefaults; editing?: Kunden } | null>(null);
   const [rechnungenDialog, setRechnungenDialog] = useState<{ defaults?: RechnungenDialogDefaults; editing?: Rechnungen } | null>(null);
-  const enrichedRechnungen = useMemo(() => enrichRechnungen(data.rechnungen, { kundenMap: data.kundenMap, kategorienMap: data.kategorienMap }), [data.rechnungen, data.kundenMap, data.kategorienMap]);
+  const enrichedRechnungen = useMemo(() => enrichRechnungen(data.rechnungen, { kundenMap: data.kundenMap }), [data.rechnungen, data.kundenMap]);
 
   function detailKategorien(record: Kategorien, push = false) {
     const item: OverlayItem = { type: 'kategorien', record };
@@ -234,7 +234,6 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         defaultValues={rechnungenDialog?.defaults}
         recordId={rechnungenDialog?.editing?.record_id}
         kundenList={data.kunden}
-        kategorienList={data.kategorien}
         enablePhotoScan={AI_PHOTO_SCAN['Rechnungen']}
         enablePhotoLocation={AI_PHOTO_LOCATION['Rechnungen']}
       />
@@ -250,9 +249,6 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
                 <RecordHeader title={top.record.fields.bezeichnung ?? appLabel('kategorien')} subtitle={undefined} />
                 <KategorienDetails
                   record={top.record}
-                  rechnungenList={data.rechnungen}
-                  onOpenRechnungen={(r) => detailRechnungen(r, true)}
-                  onAddRechnungen={perms.canWrite('rechnungen') ? () => setRechnungenDialog({ defaults: { kategorie: createRecordUrl(APP_IDS.KATEGORIEN, top.record.record_id) } }) : undefined}
                 />
               </>
             );
@@ -278,8 +274,6 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
                   record={top.record}
                   kundenList={data.kunden}
                   onOpenKunden={(r) => detailKunden(r, true)}
-                  kategorienList={data.kategorien}
-                  onOpenKategorien={(r) => detailKategorien(r, true)}
                 />
               </>
             );

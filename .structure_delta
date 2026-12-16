@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "changes": [
+    {
+      "kind": "field_removed",
+      "entity": "rechnungen",
+      "field": "kategorie",
+      "fulltype": "applookup/select",
+      "label": "Kategorie"
+    }
+  ],
+  "counts": {
+    "field_removed": 1
+  },
+  "harmless_only": false
+}

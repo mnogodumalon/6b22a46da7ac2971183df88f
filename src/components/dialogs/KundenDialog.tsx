@@ -289,7 +289,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="kunde_firstname">{fieldLabel('kunden', 'kunde_firstname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="kunde_firstname"
-          placeholder="z. B. Anna"
+          placeholder=""
           value={fields.kunde_firstname ?? ''}
           onChange={e => setFields(f => ({ ...f, kunde_firstname: e.target.value }))}
           required
@@ -304,7 +304,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="kunde_lastname">{fieldLabel('kunden', 'kunde_lastname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="kunde_lastname"
-          placeholder="z. B. Müller"
+          placeholder=""
           value={fields.kunde_lastname ?? ''}
           onChange={e => setFields(f => ({ ...f, kunde_lastname: e.target.value }))}
           required
@@ -319,7 +319,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="firma">{fieldLabel('kunden', 'firma')}</Label>
         <Input
           id="firma"
-          placeholder="z. B. Müller GmbH"
+          placeholder=""
           value={fields.firma ?? ''}
           onChange={e => setFields(f => ({ ...f, firma: e.target.value }))}
         />
@@ -332,7 +332,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
           id="email"
           type="email"
           inputMode="email"
-          placeholder="z. B. anna@mueller.de"
+          placeholder=""
           value={fields.email ?? ''}
           onChange={e => setFields(f => ({ ...f, email: e.target.value }))}
         />
@@ -356,7 +356,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="strasse">{fieldLabel('kunden', 'strasse')}</Label>
         <Input
           id="strasse"
-          placeholder="z. B. Hauptstraße"
+          placeholder=""
           value={fields.strasse ?? ''}
           onChange={e => setFields(f => ({ ...f, strasse: e.target.value }))}
         />
@@ -367,7 +367,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="hausnummer">{fieldLabel('kunden', 'hausnummer')}</Label>
         <Input
           id="hausnummer"
-          placeholder="z. B. 12a"
+          placeholder=""
           value={fields.hausnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, hausnummer: e.target.value }))}
         />
@@ -378,7 +378,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="postleitzahl">{fieldLabel('kunden', 'postleitzahl')}</Label>
         <Input
           id="postleitzahl"
-          placeholder="z. B. 10115"
+          placeholder=""
           value={fields.postleitzahl ?? ''}
           onChange={e => setFields(f => ({ ...f, postleitzahl: e.target.value }))}
         />
@@ -389,7 +389,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="ort">{fieldLabel('kunden', 'ort')}</Label>
         <Input
           id="ort"
-          placeholder="z. B. Berlin"
+          placeholder=""
           value={fields.ort ?? ''}
           onChange={e => setFields(f => ({ ...f, ort: e.target.value }))}
         />

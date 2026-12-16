@@ -185,9 +185,9 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
               empty={{ text: tx('Nichts in den nächsten 14 Tagen fällig.') }}
             />
             <ChartWidget<EnrichedRechnungen>
-              title={tx('Offener Betrag nach Kategorie')}
+              title={tx('Offener Betrag nach Kunde')}
               rows={chartRows}
-              dimension={{ kind: 'category', accessor: r => r.data.kategorieName || null, label: appLabel('kategorien') }}
+              dimension={{ kind: 'category', accessor: r => r.data.kundeName || null, label: appLabel('kunden') }}
               measure={{ aggregate: 'sum', label: tx('Offen'), value: r => r.data.fields.betrag ?? null, format: 'currency' }}
             />
           </>

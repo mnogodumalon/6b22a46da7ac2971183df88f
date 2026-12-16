@@ -4,7 +4,6 @@
  * Props: open, onClose, onSubmit(fields) => Promise<void>, defaultValues?,
  * recordId? (pass when EDITING — enables the attachments section),
  * kundenList (full hook array — resolves the Kunden applookup),
- * kategorienList (full hook array — resolves the Kategorien applookup),
  * enablePhotoScan?, enablePhotoLocation?.
  *
  * defaultValues is SHAPE-TOLERANT and its prop type is the EXPORTED
@@ -15,7 +14,7 @@
  *  ✓ useState<RechnungenDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Rechnungen, Kunden, Kategorien, LookupValue } from '@/types/app';
+import type { Rechnungen, Kunden, LookupValue } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -34,7 +33,6 @@ import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18
 import { Textarea } from '@/components/ui/textarea';
 import { Combobox } from '@/components/Combobox';
 import { KundenDialog } from '@/components/dialogs/KundenDialog';
-import { KategorienDialog } from '@/components/dialogs/KategorienDialog';
 import { DatePicker } from '@/components/DatePicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import { IconAlertCircle, IconCamera, IconChevronDown, IconCircleCheck, IconClipboard, IconFileText, IconLoader2, IconPhotoPlus, IconSparkles, IconUpload, IconX } from '@tabler/icons-react';
@@ -57,7 +55,6 @@ interface RechnungenDialogProps {
   /** Record id when editing — enables the attachments section. Omit on create. */
   recordId?: string;
   kundenList: Kunden[];
-  kategorienList: Kategorien[];
   enablePhotoScan?: boolean;
   enablePhotoLocation?: boolean;
 }
@@ -70,7 +67,6 @@ const NORMALIZE_LOOKUPS: Record<string, readonly { key: string; label: string }[
 };
 const NORMALIZE_APPLOOKUPS: Record<string, string> = {
   kunde: APP_IDS.KUNDEN,
-  kategorie: APP_IDS.KATEGORIEN,
 };
 function normalizeDefaults(values: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...values };
@@ -87,7 +83,7 @@ function normalizeDefaults(values: Record<string, unknown>): Record<string, unkn
   return out;
 }
 
-export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recordId, kundenList, kategorienList, enablePhotoScan = true, enablePhotoLocation = true }: RechnungenDialogProps) {
+export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recordId, kundenList, enablePhotoScan = true, enablePhotoLocation = true }: RechnungenDialogProps) {
   const [fields, setFields] = useState<Partial<Rechnungen['fields']>>({});
   const [saving, setSaving] = useState(false);
   const normalizedDefaults = useMemo<Record<string, unknown> | undefined>(
@@ -122,23 +118,6 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     setCreateKundenInitial(q);
     setCreateKundenOpen(true);
   }
-  // Inline-Create state for "Kategorien" target. The dropdown's
-  // "+ Neuer …" option opens a sub-dialog; on submit we POST, add the new
-  // record to the local `extraKategorien` list, and select it in
-  // the originating Combobox via the captured `createKategorienField`.
-  const [createKategorienOpen, setCreateKategorienOpen] = useState(false);
-  const [createKategorienInitial, setCreateKategorienInitial] = useState('');
-  const [createKategorienField, setCreateKategorienField] = useState<string>('');
-  const [extraKategorien, setExtraKategorien] = useState< Kategorien[]>([]);
-  const kategorienListAll = useMemo(
-    () => [...kategorienList, ...extraKategorien],
-    [kategorienList, extraKategorien],
-  );
-  function openCreateKategorien(fieldKey: string, q: string) {
-    setCreateKategorienField(fieldKey);
-    setCreateKategorienInitial(q);
-    setCreateKategorienOpen(true);
-  }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = ["rechnungsnummer"];
   const [showErrors, setShowErrors] = useState(false);
@@ -170,9 +149,8 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
   const computedContext = useMemo<ComputedContext>(() => ({
     lookupLists: {
       'kunde': kundenList,
-      'kategorie': kategorienList,
     },
-  }), [kundenList, kategorienList, ]);
+  }), [kundenList, ]);
   const computedValues = useMemo<Record<string, number | null>>(() => {
     let out: Record<string, number | null> = {};
     const entries = Object.entries(formEnhancements.computed);
@@ -289,7 +267,6 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         contextParts.push(`<photo-metadata>\nThe following metadata was extracted from the photo\'s EXIF data:\n${parts.join('\n')}\n</photo-metadata>`);
       }
       contextParts.push(`<available-records field="kunde" entity="Kunden">\n${JSON.stringify(kundenList.map(r => ({ record_id: r.record_id, ...r.fields })), null, 2)}\n</available-records>`);
-      contextParts.push(`<available-records field="kategorie" entity="Kategorien">\n${JSON.stringify(kategorienList.map(r => ({ record_id: r.record_id, ...r.fields })), null, 2)}\n</available-records>`);
       if (usePersonalInfo) {
         try {
           const profile = await getUserProfile();
@@ -299,7 +276,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         }
       }
       const photoContext = contextParts.length ? contextParts.join('\n') : undefined;
-      const schema = `{\n  "rechnungsnummer": string | null, // Rechnungsnummer\n  "kunde": string | null, // Display name from Kunden (see <available-records>)\n  "kategorie": string | null, // Display name from Kategorien (see <available-records>)\n  "rechnungsdatum": string | null, // YYYY-MM-DD\n  "faelligkeitsdatum": string | null, // YYYY-MM-DD\n  "betrag": number | null, // Betrag in Euro\n  "status": LookupValue | null, // Status (select one key: "offen" | "bezahlt" | "ueberfaellig" | "storniert") mapping: offen=Offen, bezahlt=Bezahlt, ueberfaellig=Überfällig, storniert=Storniert\n  "bemerkung": string | null, // Bemerkung\n}`;
+      const schema = `{\n  "rechnungsnummer": string | null, // Rechnungsnummer\n  "kunde": string | null, // Display name from Kunden (see <available-records>)\n  "rechnungsdatum": string | null, // YYYY-MM-DD\n  "faelligkeitsdatum": string | null, // YYYY-MM-DD\n  "betrag": number | null, // Betrag in Euro\n  "status": LookupValue | null, // Status (select one key: "offen" | "bezahlt" | "ueberfaellig" | "storniert") mapping: offen=Offen, bezahlt=Bezahlt, ueberfaellig=Überfällig, storniert=Storniert\n  "bemerkung": string | null, // Bemerkung\n}`;
       const raw = await extractFromInput<Record<string, unknown>>(schema, {
         dataUri: uri,
         userText: aiText.trim() || undefined,
@@ -312,7 +289,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
           const n = name.toLowerCase().trim();
           return candidates.some(c => c.toLowerCase().includes(n) || n.includes(c.toLowerCase()));
         }
-        const applookupKeys = new Set<string>(["kunde", "kategorie"]);
+        const applookupKeys = new Set<string>(["kunde"]);
         for (const [k, v] of Object.entries(raw)) {
           if (applookupKeys.has(k)) continue;
           if (v != null) merged[k] = v;
@@ -321,11 +298,6 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         if (kundeName) {
           const kundeMatch = kundenList.find(r => matchName(kundeName!, [String(r.fields.kunde_firstname ?? '')]));
           if (kundeMatch) merged['kunde'] = createRecordUrl(APP_IDS.KUNDEN, kundeMatch.record_id);
-        }
-        const kategorieName = raw['kategorie'] as string | null;
-        if (kategorieName) {
-          const kategorieMatch = kategorienList.find(r => matchName(kategorieName!, [String(r.fields.bezeichnung ?? '')]));
-          if (kategorieMatch) merged['kategorie'] = createRecordUrl(APP_IDS.KATEGORIEN, kategorieMatch.record_id);
         }
         return merged as Partial<Rechnungen['fields']>;
       });
@@ -378,7 +350,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="rechnungsnummer">{fieldLabel('rechnungen', 'rechnungsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="rechnungsnummer"
-          placeholder="z. B. RE-2026-001"
+          placeholder=""
           value={fields.rechnungsnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, rechnungsnummer: e.target.value }))}
           required
@@ -393,7 +365,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="kunde">{fieldLabel('rechnungen', 'kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
-          placeholder="Welcher Kunde?"
+          placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
             label: String(r.fields.kunde_firstname ?? r.record_id),
@@ -408,29 +380,12 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         )}
       </div>
     ),
-    'kategorie': (
-      <div key="kategorie" className="space-y-1.5">
-        <Label htmlFor="kategorie">{fieldLabel('rechnungen', 'kategorie')}</Label>
-        <Combobox
-          id="kategorie"
-          placeholder="Welche Kategorie?"
-          items={kategorienListAll.map(r => ({
-            id: r.record_id,
-            label: String(r.fields.bezeichnung ?? r.record_id),
-          }))}
-          value={extractRecordId(fields.kategorie)}
-          onChange={id => setFields(f => ({ ...f, kategorie: id ? createRecordUrl(APP_IDS.KATEGORIEN, id) : undefined }))}
-          onCreateNew={(q) => openCreateKategorien("kategorie", q)}
-          createLabel={t('create_in', { entity: appLabel('kategorien') })}
-        />
-      </div>
-    ),
     'rechnungsdatum': (
       <div key="rechnungsdatum" className="space-y-1.5">
         <Label htmlFor="rechnungsdatum">{fieldLabel('rechnungen', 'rechnungsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="rechnungsdatum"
-          placeholder="Wann wurde sie ausgestellt?"
+          placeholder=""
           mode="date"
           value={fields.rechnungsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, rechnungsdatum: v ?? undefined }))}
@@ -446,7 +401,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="faelligkeitsdatum">{fieldLabel('rechnungen', 'faelligkeitsdatum')}</Label>
         <DatePicker
           id="faelligkeitsdatum"
-          placeholder="Bis wann ist sie fällig?"
+          placeholder=""
           mode="date"
           value={fields.faelligkeitsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, faelligkeitsdatum: v ?? undefined }))}
@@ -462,7 +417,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'betrag')}
-          placeholder="z. B. 249,90"
+          placeholder=""
           value={fields.betrag !== undefined ? fields.betrag : (computedValues['betrag'] ?? '')}
           onChange={e => setFields(f => ({ ...f, betrag: clampNumberValue(formEnhancements, 'betrag', e.target.value) }))}
         />
@@ -538,7 +493,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="bemerkung">{fieldLabel('rechnungen', 'bemerkung')}</Label>
         <Textarea
           id="bemerkung"
-          placeholder="Notizen zur Rechnung"
+          placeholder=""
           value={fields.bemerkung ?? ''}
           onChange={e => setFields(f => ({ ...f, bemerkung: e.target.value }))}
           rows={3}
@@ -559,13 +514,13 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
   //     kein passendes Backend-Feld in orderedFields) erscheinen NICHT als
   //     Input, sondern unten als kompakte 'Berechnungen'-Übersicht oder als
   //     Inline-Hint unter dem letzten beitragenden Input.
-  const FIELD_LABELS: Record<string, string> = {"rechnungsnummer": "Rechnungsnummer", "kunde": "Kunde", "kategorie": "Kategorie", "rechnungsdatum": "Rechnungsdatum", "faelligkeitsdatum": "Fälligkeitsdatum", "betrag": "Betrag in Euro", "status": "Status", "bemerkung": "Bemerkung"};
+  const FIELD_LABELS: Record<string, string> = {"rechnungsnummer": "Rechnungsnummer", "kunde": "Kunde", "rechnungsdatum": "Rechnungsdatum", "faelligkeitsdatum": "Fälligkeitsdatum", "betrag": "Betrag in Euro", "status": "Status", "bemerkung": "Bemerkung"};
   const CURRENCY_KEYS = new Set<string>(["betrag"]);
   // Applookup-Referenz-Labels: pro applookup-Feld in dieser Form (ownKey)
   // eine Map { lookupKey: label } für ALLE Felder des Target-Schemas. Wird
   // beim Render-Walk gefiltert auf die in der computed-Formel tatsächlich
   // referenzierten lookupKeys (siehe applookupRefs unten).
-  const APPLOOKUP_LABELS: Record<string, Record<string, string>> = {"kunde": {"kunde_firstname": "Vorname", "kunde_lastname": "Nachname", "firma": "Firma", "email": "E-Mail", "telefon": "Telefon", "strasse": "Straße", "hausnummer": "Hausnummer", "postleitzahl": "Postleitzahl", "ort": "Ort"}, "kategorie": {"bezeichnung": "Bezeichnung", "beschreibung": "Beschreibung"}};
+  const APPLOOKUP_LABELS: Record<string, Record<string, string>> = {"kunde": {"kunde_firstname": "Vorname", "kunde_lastname": "Nachname", "firma": "Firma", "email": "E-Mail", "telefon": "Telefon", "strasse": "Straße", "hausnummer": "Hausnummer", "postleitzahl": "Postleitzahl", "ort": "Ort"}};
   const inputFields = useMemo(() => flattenFieldOrder(orderedFields), [orderedFieldsKey]);
   const backendFieldSet = useMemo(() => new Set(inputFields), [inputFields.join(',')]);
   const virtualComputed = useMemo(
@@ -962,25 +917,6 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         }}
         defaultValues={createKundenInitial
           ? ({ kunde_firstname: createKundenInitial } as any)
-          : undefined}
-      />
-    )}
-    {createKategorienOpen && (
-      <KategorienDialog
-        open={createKategorienOpen}
-        onClose={() => setCreateKategorienOpen(false)}
-        onSubmit={async (newFields) => {
-          const result = await LivingAppsService.createKategorienEntry(newFields as any) as { id?: string };
-          if (result?.id) {
-            const newRec = { record_id: result.id, fields: newFields } as unknown as Kategorien;
-            setExtraKategorien(prev => [...prev, newRec]);
-            const url = createRecordUrl(APP_IDS.KATEGORIEN, result.id);
-            setFields(prev => ({ ...prev, [createKategorienField]: url } as any));
-          }
-          setCreateKategorienOpen(false);
-        }}
-        defaultValues={createKategorienInitial
-          ? ({ bezeichnung: createKategorienInitial } as any)
           : undefined}
       />
     )}

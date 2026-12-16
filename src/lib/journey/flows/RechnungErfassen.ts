@@ -1,7 +1,7 @@
 /**
  * useRechnungErfassenFlow — the plumbing of the flow « Rechnung erfassen », generated from the plan.
  *
- * Writes `rechnungen`: asks `kunde`, `kategorie`, `rechnungsdatum`, `faelligkeitsdatum`, `betrag`, `bemerkung`; sets `status` itself.
+ * Writes `rechnungen`: asks `kunde`, `betrag`, `bemerkung`, `kategorie`, `rechnungsdatum`, `faelligkeitsdatum`; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -10,22 +10,22 @@
  *
  * YOU decide what a person notices, through the options:
  *   steps     which wizard step asks which field (default: one step per pick,
- *             then one for the typed fields, then "Prüfen" = step 4)
+ *             then one for the typed fields, then "Prüfen" = step 3)
  *   items     how a search hit is displayed per pick (title, subtitle, status …)
  *   initial   prefills for typed fields
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useRechnungErfassenFlow({
- *     steps: { kunde: 1, kategorie: 2, rechnungsdatum: 3, faelligkeitsdatum: 3, betrag: 3, bemerkung: 3 },
+ *     steps: { kunde: 1, betrag: 2, bemerkung: 2, kategorie: 2, rechnungsdatum: 2, faelligkeitsdatum: 2 },
  *     items: { kunde: r => ({ id: r.id, title: fieldText(r, 'kunde_lastname') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.kunde.select} {...flow.pick('kunde')} />
- *     <EntitySelectStep {...flow.picks.kategorie.select} {...flow.pick('kategorie')} />
- *     <Bound form={flow.forms.rechnungen} name="rechnungsdatum" />
- *     <Bound form={flow.forms.rechnungen} name="faelligkeitsdatum" />
  *     <Bound form={flow.forms.rechnungen} name="betrag" />
  *     <Bound form={flow.forms.rechnungen} name="bemerkung" />
+ *     <Bound form={flow.forms.rechnungen} name="kategorie" />
+ *     <Bound form={flow.forms.rechnungen} name="rechnungsdatum" />
+ *     <Bound form={flow.forms.rechnungen} name="faelligkeitsdatum" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} />}
@@ -56,12 +56,11 @@ export interface RechnungErfassenFlowOptions {
   /** How a search hit reads — the card's title/subtitle/status per pick. */
   items?: {
     kunde?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
-    kategorie?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
   };
 }
 
-const DEFAULT_STEPS: Record<string, number> = {"bemerkung": 3, "betrag": 3, "faelligkeitsdatum": 3, "kategorie": 2, "kunde": 1, "rechnungsdatum": 3};
-export const RECHNUNGERFASSEN_REVIEW_STEP = 4;
+const DEFAULT_STEPS: Record<string, number> = {"bemerkung": 2, "betrag": 2, "faelligkeitsdatum": 2, "kategorie": 2, "kunde": 1, "rechnungsdatum": 2};
+export const RECHNUNGERFASSEN_REVIEW_STEP = 3;
 
 function fromPick<T>(pick: { recordOf(id: string): JourneyRecord | undefined }, form: StepForm, field: string, read: (r: JourneyRecord) => T): T | undefined {
   const id = form.get(field);
@@ -92,10 +91,10 @@ function hasValues(form: StepForm): boolean {
 export function useRechnungErfassenFlow(options: RechnungErfassenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const rechnungen = useStepForm('rechnungen', {
-    fields: ["kunde", "kategorie", "rechnungsdatum", "faelligkeitsdatum", "betrag", "bemerkung"],
-    steps: only(steps, ["kunde", "kategorie", "rechnungsdatum", "faelligkeitsdatum", "betrag", "bemerkung"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["kunde", "kategorie", "rechnungsdatum", "faelligkeitsdatum", "betrag", "bemerkung"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["kunde", "kategorie", "rechnungsdatum", "faelligkeitsdatum", "betrag", "bemerkung"]),
+    fields: ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"],
+    steps: only(steps, ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"]),
   });
   const forms: RechnungErfassenForms = { rechnungen };
   // the editor of a list is not a record of its own: the review and the success
@@ -109,10 +108,6 @@ export function useRechnungErfassenFlow(options: RechnungErfassenFlowOptions = {
     kunde: useRecordSearch(servicePort, 'kunden', withPickPolicy('kunde', {
       searchFields: ["kunde_lastname", "kunde_firstname", "firma"] as never,
       toItem: options.items?.kunde as never,
-    })),
-    kategorie: useRecordSearch(servicePort, 'kategorien', withPickPolicy('kategorie', {
-      searchFields: ["bezeichnung"] as never,
-      toItem: options.items?.kategorie as never,
     })),
   };
   // Whether a pick offers „Neu anlegen“ is the plan's call: off for the record
@@ -131,7 +126,6 @@ export function useRechnungErfassenFlow(options: RechnungErfassenFlowOptions = {
   });
   const picks = {
     kunde: { ...searches.kunde, select: { ...searches.kunde.select, create: true as boolean, hint: hintFor('kunde', 'kunden', null as PickWhere | null) } },
-    kategorie: { ...searches.kategorie, select: { ...searches.kategorie.select, create: false as boolean, hint: hintFor('kategorie', 'kategorien', null as PickWhere | null) } },
   };
 
   const plan: PlanStep[] = [

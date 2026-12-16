@@ -30,7 +30,7 @@ export type StringFieldKey<E extends EntityKey> = E extends keyof StringFields ?
 export interface RecordFields {
   "kategorien": never;
   "kunden": never;
-  "rechnungen": "kunde" | "kategorie";
+  "rechnungen": "kunde";
 }
 export type RecordFieldKey<E extends EntityKey> = E extends keyof RecordFields ? RecordFields[E] : never;
 
@@ -247,16 +247,6 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
       "targetAppId": "6b22a45929e1ace7aed1ced2",
       "targetEntity": "kunden"
     },
-    "kategorie": {
-      "key": "kategorie",
-      "fulltype": "applookup/select",
-      "kind": "record",
-      "required": false,
-      "label": "Kategorie",
-      "writable": true,
-      "targetAppId": "6b22a4566e48dc4f86a1b8ef",
-      "targetEntity": "kategorien"
-    },
     "rechnungsdatum": {
       "key": "rechnungsdatum",
       "fulltype": "date/date",
@@ -320,11 +310,6 @@ export const SHAPES: Record<EntityKey, Shape[]> = {
       "kind": "record",
       "field": "kunde",
       "targetEntity": "kunden"
-    },
-    {
-      "kind": "record",
-      "field": "kategorie",
-      "targetEntity": "kategorien"
     }
   ]
 };

@@ -27,7 +27,7 @@ import { labelOf, type EntityKey } from './rules';
 export interface MessageFields {
   "kategorien": "bezeichnung" | "beschreibung";
   "kunden": "kunde_firstname" | "kunde_lastname" | "firma" | "email" | "telefon" | "strasse" | "hausnummer" | "postleitzahl" | "ort";
-  "rechnungen": "rechnungsnummer" | "kunde" | "kategorie" | "rechnungsdatum" | "faelligkeitsdatum" | "betrag" | "status" | "bemerkung";
+  "rechnungen": "rechnungsnummer" | "kunde" | "rechnungsdatum" | "faelligkeitsdatum" | "betrag" | "status" | "bemerkung";
 }
 export type MessageFieldKey<E extends EntityKey> = E extends keyof MessageFields ? MessageFields[E] : never;
 

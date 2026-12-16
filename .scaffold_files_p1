@@ -86,7 +86,6 @@ export interface Rechnungen {
   fields: {
     rechnungsnummer?: string;
     kunde?: RecordUrl; // applookup -> URL zu 'Kunden' Record
-    kategorie?: RecordUrl; // applookup -> URL zu 'Kategorien' Record
     rechnungsdatum?: string; // Format: YYYY-MM-DD oder ISO String
     faelligkeitsdatum?: string; // Format: YYYY-MM-DD oder ISO String
     betrag?: number;
@@ -135,7 +134,6 @@ export const FIELD_TYPES: Record<string, Record<string, string>> = {
   'rechnungen': {
     'rechnungsnummer': 'string/text',
     'kunde': 'applookup/select',
-    'kategorie': 'applookup/select',
     'rechnungsdatum': 'date/date',
     'faelligkeitsdatum': 'date/date',
     'betrag': 'number',
@@ -752,6 +750,26 @@ import { IntentPolicyLoader } from '@/components/IntentPolicyLoader';
 import IntentsAdmin from '@/pages/IntentsAdmin';
 import AppMap from '@/pages/AppMap';
 // <custom:imports>
+const IntentRechnungErfassenPage = lazy(() => import('@/pages/intents/RechnungErfassenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentRechnungBezahltBuchenPage = lazy(() => import('@/pages/intents/RechnungBezahltBuchenPage'));
+
+// Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
+// dashboard users never pay for them, anonymous visitors skip the dashboard.
+
+
+// Language switch = full remount below the router: every t()/label lookup
+// re-evaluates, the la-* widgets re-read <html lang>. Sits inside HashRouter
+// so the current route survives (it re-reads the URL hash).
+
+
+// The assistant (chat + Werkzeuge + code viewer) is platform chrome:
+// <la-klar-assistant>, loaded via /actions-agent/embed/embed.js (appended
+// dynamically in index.html). Own shadow DOM, own styling. Mounted OUTSIDE
+// LocaleGate on purpose — its keyed remounts (locale switch, catalog
+// arrival) must not tear the element down mid-chat; the element follows
+// <html lang> itself. Hidden on anonymous public routes; its 401 guard is
+// the backstop, not the mechanism.
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -823,6 +841,8 @@ export default function App() {
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
                 {/* <custom:routes> */}
+                <Route path="intents/rechnung-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentRechnungErfassenPage /></Suspense>} />
+                <Route path="intents/rechnung-bezahlt-buchen" element={<Suspense fallback={<DashboardSkeleton />}><IntentRechnungBezahltBuchenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}
@@ -1166,55 +1186,15 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
     return () => window.removeEventListener('assistant:data-changed', handleRefresh);
   }, [omitKey, settle]);
 
-  const kategorienMap = useMemo(() => {
-    const m = new Map<string, Kategorien>();
-    kategorien.forEach(r => m.set(r.record_id, r));
-    return m;
-  }, [kategorien]);
-
   const kundenMap = useMemo(() => {
     const m = new Map<string, Kunden>();
     kunden.forEach(r => m.set(r.record_id, r));
     return m;
   }, [kunden]);
 
-  return { kategorien, setKategorien, kunden, setKunden, rechnungen, setRechnungen, loading, error, fetchAll, forbidden, kategorienMap, kundenMap };
+  return { kategorien, setKategorien, kunden, setKunden, rechnungen, setRechnungen, loading, error, fetchAll, forbidden, kundenMap };
 }
 
 /** The hook's return — the `data` prop of DashboardOverview in the Ready-Wrapper form. */
 export type DashboardData = ReturnType<typeof useDashboardData>;
-```
-
-## src/lib/enrich.ts
-```
-import type { EnrichedRechnungen } from '@/types/enriched';
-import type { Kategorien, Kunden, Rechnungen } from '@/types/app';
-import { extractRecordId } from '@/services/livingAppsService';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function resolveDisplay(url: unknown, map: Map<string, any>, ...fields: string[]): string {
-  if (!url) return '';
-  const id = extractRecordId(url);
-  if (!id) return '';
-  const r = map.get(id);
-  if (!r) return '';
-  return fields.map(f => String(r.fields[f] ?? '')).join(' ').trim();
-}
-
-interface RechnungenMaps {
-  kundenMap: Map<string, Kunden>;
-  kategorienMap: Map<string, Kategorien>;
-}
-
-export function enrichRechnungen(
-  rechnungen: Rechnungen[],
-  maps: RechnungenMaps
-): EnrichedRechnungen[] {
-  return rechnungen.map(r => ({
-    ...r,
-    kundeName: resolveDisplay(r.fields.kunde, maps.kundenMap, 'kunde_firstname'),
-    kategorieName: resolveDisplay(r.fields.kategorie, maps.kategorienMap, 'bezeichnung'),
-  }));
-}
-
 ```

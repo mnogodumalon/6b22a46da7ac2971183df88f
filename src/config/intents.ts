@@ -43,8 +43,8 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
-  { path: '/intents/rechnung-erfassen', label: { de: 'Rechnung erfassen', en: 'Create invoice' }, icon: IconFilePlus, description: 'Neue Rechnung für einen Kunden mit Kategorie, Datum, Fälligkeit und Betrag anlegen' },
-  { path: '/intents/rechnung-bezahlt-buchen', label: { de: 'Rechnung als bezahlt buchen', en: 'Mark invoice as paid' }, icon: IconCashBanknote, description: 'Offene oder überfällige Rechnung auswählen und als bezahlt kennzeichnen' },
+  { path: '/intents/rechnung-erfassen', label: { de: 'Rechnung erfassen', en: 'Create invoice' }, icon: IconFilePlus, description: { de: 'Neue Rechnung für einen Kunden mit Kategorie, Datum, Fälligkeit und Betrag anlegen', en: 'Create a new invoice for a customer with category, date, due date and amount' } },
+  { path: '/intents/rechnung-bezahlt-buchen', label: { de: 'Rechnung als bezahlt buchen', en: 'Mark invoice as paid' }, icon: IconCashBanknote, description: { de: 'Offene oder überfällige Rechnung auswählen und als bezahlt kennzeichnen', en: 'Select an open or overdue invoice and mark it as paid' } },
   // </custom:intents>
 ];
 
@@ -64,5 +64,5 @@ export const INTENTS_PENDING = false;
  * pulsing "werden erstellt …" in every deployed Phase-1 bundle forever — no
  * code path redeploys Phase 1 without the flag (live 03.09.2026).
  */
-export const INTENTS_PENDING_SINCE: string | null = '2026-12-16T14:47:47+00:00';
+export const INTENTS_PENDING_SINCE: string | null = null;
 export const PENDING_MAX_MINUTES = 30;

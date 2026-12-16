@@ -81,7 +81,6 @@ export interface Rechnungen {
   fields: {
     rechnungsnummer?: string;
     kunde?: RecordUrl; // applookup -> URL zu 'Kunden' Record
-    kategorie?: RecordUrl; // applookup -> URL zu 'Kategorien' Record
     rechnungsdatum?: string; // Format: YYYY-MM-DD oder ISO String
     faelligkeitsdatum?: string; // Format: YYYY-MM-DD oder ISO String
     betrag?: number;
@@ -130,7 +129,6 @@ export const FIELD_TYPES: Record<string, Record<string, string>> = {
   'rechnungen': {
     'rechnungsnummer': 'string/text',
     'kunde': 'applookup/select',
-    'kategorie': 'applookup/select',
     'rechnungsdatum': 'date/date',
     'faelligkeitsdatum': 'date/date',
     'betrag': 'number',
