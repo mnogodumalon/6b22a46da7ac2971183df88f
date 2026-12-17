@@ -1,7 +1,7 @@
 /**
  * useRechnungErfassenFlow — the plumbing of the flow « Rechnung erfassen », generated from the plan.
  *
- * Writes `rechnungen`: asks `kunde`, `betrag`, `bemerkung`, `kategorie`, `rechnungsdatum`, `faelligkeitsdatum`; sets `status` itself.
+ * Writes `rechnungen`: asks `kunde`, `betrag`, `bemerkung`, `rechnungsdatum`, `faelligkeitsdatum`; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -16,14 +16,13 @@
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useRechnungErfassenFlow({
- *     steps: { kunde: 1, betrag: 2, bemerkung: 2, kategorie: 2, rechnungsdatum: 2, faelligkeitsdatum: 2 },
+ *     steps: { kunde: 1, betrag: 2, bemerkung: 2, rechnungsdatum: 2, faelligkeitsdatum: 2 },
  *     items: { kunde: r => ({ id: r.id, title: fieldText(r, 'kunde_lastname') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.kunde.select} {...flow.pick('kunde')} />
  *     <Bound form={flow.forms.rechnungen} name="betrag" />
  *     <Bound form={flow.forms.rechnungen} name="bemerkung" />
- *     <Bound form={flow.forms.rechnungen} name="kategorie" />
  *     <Bound form={flow.forms.rechnungen} name="rechnungsdatum" />
  *     <Bound form={flow.forms.rechnungen} name="faelligkeitsdatum" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
@@ -39,7 +38,7 @@ import {
 import { servicePort } from '@/services/journeyPort';
 import { pickHint, whereSentence, type PickWhere } from '@/lib/journey/policy';
 import { labelOf, optionsOf, type EntityKey } from '@/lib/journey/rules';
-export type RechnungErfassenFieldKey = 'bemerkung' | 'betrag' | 'faelligkeitsdatum' | 'kategorie' | 'kunde' | 'rechnungsdatum';
+export type RechnungErfassenFieldKey = 'bemerkung' | 'betrag' | 'faelligkeitsdatum' | 'kunde' | 'rechnungsdatum';
 
 export interface RechnungErfassenForms {
   rechnungen: StepForm<'rechnungen'>;
@@ -59,7 +58,7 @@ export interface RechnungErfassenFlowOptions {
   };
 }
 
-const DEFAULT_STEPS: Record<string, number> = {"bemerkung": 2, "betrag": 2, "faelligkeitsdatum": 2, "kategorie": 2, "kunde": 1, "rechnungsdatum": 2};
+const DEFAULT_STEPS: Record<string, number> = {"bemerkung": 2, "betrag": 2, "faelligkeitsdatum": 2, "kunde": 1, "rechnungsdatum": 2};
 export const RECHNUNGERFASSEN_REVIEW_STEP = 3;
 
 function fromPick<T>(pick: { recordOf(id: string): JourneyRecord | undefined }, form: StepForm, field: string, read: (r: JourneyRecord) => T): T | undefined {
@@ -91,10 +90,10 @@ function hasValues(form: StepForm): boolean {
 export function useRechnungErfassenFlow(options: RechnungErfassenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const rechnungen = useStepForm('rechnungen', {
-    fields: ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"],
-    steps: only(steps, ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["kunde", "betrag", "bemerkung", "kategorie", "rechnungsdatum", "faelligkeitsdatum"]),
+    fields: ["kunde", "betrag", "bemerkung", "rechnungsdatum", "faelligkeitsdatum"],
+    steps: only(steps, ["kunde", "betrag", "bemerkung", "rechnungsdatum", "faelligkeitsdatum"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["kunde", "betrag", "bemerkung", "rechnungsdatum", "faelligkeitsdatum"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["kunde", "betrag", "bemerkung", "rechnungsdatum", "faelligkeitsdatum"]),
   });
   const forms: RechnungErfassenForms = { rechnungen };
   // the editor of a list is not a record of its own: the review and the success

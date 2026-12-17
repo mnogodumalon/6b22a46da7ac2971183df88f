@@ -51,7 +51,7 @@ There is NO `@/config/appIds`, no `@/config/lookupOptions` and no
 `@/lib/urlUtils` — APP_IDS and LOOKUP_OPTIONS come from `@/types/app`,
 createRecordUrl from the service. Note the lowercase `l` in the service path.
 
-- Kategorien (kategorien): bezeichnung!^[string/text], beschreibung^[string/textarea]
+- Kategorien (kategorien): bezeichnung!^[string/text], beschreibung[string/textarea]
   ≡ 3 records at build time
   ⚙ getKategorien() · getKategorienEntry(id) · createKategorienEntry(fields) · updateKategorienEntry(id, fields) · deleteKategorienEntry(id) · queryKategorien({ filter, orderby, limit, offset, fields }) · countKategorien(filter?)
 - Kunden (kunden): kunde_firstname!^[string/text] "Vorname", kunde_lastname!^[string/text] "Nachname", firma^[string/text], email^[string/email] "E-Mail", telefon^[string/tel], strasse[string/text], hausnummer[string/text], postleitzahl[string/text], ort[string/text]
